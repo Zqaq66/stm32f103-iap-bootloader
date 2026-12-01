@@ -35,14 +35,9 @@ int main(void)
 
 			if (c == 'U' || c == 'u')
 			{
-				/* TODO C：举手 —— 顺序不能换
-				 *   ① RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR | RCC_APB1Periph_BKP, ENABLE);
-				 *   ② PWR_BackupAccessCmd(ENABLE);
-				 *   ③ BKP_WriteBackupRegister(BKP_DR1, BOOT_REQ_MAGIC);
-				 *   ④ 先打印 "[APP] upgrade requested, reset...\r\n"
-				 *      （一定要在复位之前打 —— 复位一响，串口里没发完的字节就跟着没了）
-				 *   ⑤ NVIC_SystemReset();      ← CPU 自己按复位键，电不断，便签还在
-				 */
+				/* 举手：写便签 → 软复位，下次上电 bootloader 读到 0xA5A5 就进升级模式
+				 * 顺序：开 PWR / BKP 时钟 → 解锁备份域 → 写 DR1 → 先打印再复位
+				 * 打印必须在复位之前 —— 一复位，串口里没发完的字节就没了 */
 				RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR | RCC_APB1Periph_BKP, ENABLE);
 				PWR_BackupAccessCmd(ENABLE);
 				BKP_WriteBackupRegister(BKP_DR1, BOOT_REQ_MAGIC);

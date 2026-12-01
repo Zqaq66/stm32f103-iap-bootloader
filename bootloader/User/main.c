@@ -16,7 +16,7 @@ static void dump_app_vector(void)
 }
 
 /* =========================================================
- * 上电流程（0 秒开机版，本节重写）
+ * 上电流程（0 秒开机）
  *
  *   1) 串口 + 环形缓冲初始化，打 banner，把 app 向量表前两项打出来
  *   2) 看便签：app 举过手（BKP->DR1 == 0xA5A5）→ 直接进升级模式，不进 app
@@ -35,20 +35,17 @@ int main(void)
 	/* ===== 0 秒开机：只看便签，不等待 ===== */
 	if (boot_req_take() == 0)
 	{
-		/* TODO 1：app 举过手（boot_req_take 已经读走并清零）
-		 *   这里只打一句 "[BL] upgrade requested by app\r\n"，
-		 *   然后什么都不做 —— 让流程自然落到下面的升级模式 */
+		/* app 举过手（boot_req_take 已把便签读走并清零），
+		 * 打印一句后往下走，流程自然落到下面的升级模式 */
 		Serial_printf("[BL] upgrade requested by app\r\n");
 	}
 	else
 	{
-		/* TODO 2：没人举手 → 正常开机，0 秒
-		 *   a) int r = app_image_valid();
-		 *      r == 0 → 打印 "[BL] app ok, jump...\r\n"，再调 iap_jump_to_app()
-		 *               跳成功不会返回；返回了说明栈顶不可信 → 打印 "[BL] jump refused\r\n"
-		 *      r != 0 → 打印 "[BL] app not valid (r=%d), stay in bootloader\r\n"
-		 *   b) 整段不许出现 Delay_ / while / for 等待：这就是"0 秒"的全部含义
-		 */
+		/* 没人举手 → 正常开机，0 秒：
+		 * a) app_image_valid() 返回 0 → 打印后直接跳；跳成功不返回，
+		 *    返回了说明栈顶不可信 → 打印 jump refused
+		 * b) 返回非 0 → 打印原因，停在 bootloader
+		 * 整段不许出现 Delay_ / while / for 等待：这就是『0 秒』的全部含义 */
 		int r = app_image_valid();
 		if (r == 0)
 		{

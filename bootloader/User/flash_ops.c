@@ -1,18 +1,22 @@
 #include "stm32f10x.h"
 #include "flash_ops.h"
 
-/* 2026-11-22 第二段：Flash 操作层。
-   验收：0 Error 0 Warning；crc32 必须和上位机（Python zlib.crc32）逐位一致。 */
+/* Flash 操作层：页擦除 / 半字编程 / 缓冲读 / CRC32。
+   三条硬件约束决定了这里的写法：
+     1) 编程单位是半字（16 bit），没有按字节写的接口
+     2) 擦除单位是 1 KB 页，擦完整页变 0xFF
+     3) Flash 只能 1→0，想改回 1 只能整页擦
+   CRC32 必须和上位机的 zlib.crc32 逐位一致，否则升级永远对不上账。 */
 
 uint32_t flash_pages_for(uint32_t len)
 {
-    /* TODO 1：向上取整到页 */
+    /* 向上取整：多 1 字节也要多占一整页 */
     return len/FLASH_PAGE_SIZE + (len % FLASH_PAGE_SIZE != 0);
 }
 
 int flash_erase_pages(uint32_t addr, uint32_t pages)
 {
-    /* TODO 2 */
+    /* 逐页擦除；unlock / lock 在函数内部做，调用者不用管 */
     FLASH_Unlock();
     uint32_t i=0;
     for(i=0;i<pages;i++)
@@ -25,7 +29,7 @@ int flash_erase_pages(uint32_t addr, uint32_t pages)
 
 int flash_write_buf(uint32_t addr, const uint8_t *buf, uint32_t len)
 {
-    /* TODO 3 */
+    /* 半字编程：两个字节拼一个 halfword；len 为奇数时高 8 位补 0xFF */
     uint16_t halfword;
     FLASH_Unlock();
     for(uint32_t i=0;i<len;i+=2)
@@ -44,7 +48,7 @@ int flash_write_buf(uint32_t addr, const uint8_t *buf, uint32_t len)
 
 void flash_read_buf(uint32_t addr, uint8_t *buf, uint32_t len)
 {
-    /* TODO 4 */
+    /* 直接按字节指针读 Flash；读操作不需要解锁 */
     uint32_t i=0;
     for(i=0;i<len;i++)
         buf[i] = *(volatile uint8_t *)(addr+i);
@@ -71,9 +75,8 @@ uint32_t crc32_calc(const uint8_t *buf, uint32_t len)
     return crc ^ 0xFFFFFFFF;            /* ⑧ 结果再取反，标准规定 */
 }
 
-/* 5b) CRC32 续累加（导师加的，给 updater.c 分块校验用）
-       算法和 crc32_calc 完全一样，只是把「初值」和「最后取反」交给调用者，
-       这样就能一块一块接着算。传入的 crc 必须是「还没取反」的中间值。 */
+/* CRC32 续累加：算法与 crc32_calc 相同，只是把初值和最后取反交给调用者，
+   这样 Flash 里的数据可以一块一块接着算。传入的 crc 必须是「还没取反」的中间值。 */
 uint32_t crc32_cont(uint32_t crc, const uint8_t *buf, uint32_t len)
 {
     uint32_t i, bit;

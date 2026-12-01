@@ -161,11 +161,9 @@ void SysTick_Handler(void)
 
 /******************* (C) COPYRIGHT 2011 STMicroelectronics *****END OF FILE****/
 
-/* ===== 串口1 接收中断（2026-11-22 加） =====
-   TODO 5：进来先确认是 RXNE（接收寄存器非空）中断；
-           然后读一个字节（USART_ReceiveData(USART1)）塞进 ring_put()；
-           顺手处理溢出错误 ORE（读一次 DR 就能清）。
-           规矩：只做搬运，不打印、不延时、不碰 Flash。 */
+/* 串口 1 接收中断：只做搬运 —— 收一个字节丢进环形缓冲就返回。
+ * 不打印、不延时、不碰 Flash：中断里做这些会把主循环的时序拖垮。
+ * 顺带清 ORE 溢出错误（读一次 DR 即可）。 */
 void USART1_IRQHandler(void)
 {
   if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)
