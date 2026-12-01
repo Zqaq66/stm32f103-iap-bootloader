@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "编译 bootloader (UV4 -b)",
+      "type": "shell",
+      "command": "cmd",
+      "args": [
+        "/d",
+        "/c",
+        "\"chcp 65001>nul && D:/keil5/UV4/UV4.exe -b C:/Users/zhou/AI-Study/练习/iap_boot/bootloader/Project.uvprojx -j0 -o C:/Users/zhou/AI-Study/练习/iap_boot/bootloader/build.log & type C:/Users/zhou/AI-Study/练习/iap_boot/bootloader/build.log\""
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "编译 app (UV4 -b)",
+      "type": "shell",
+      "command": "cmd",
+      "args": [
+        "/d",
+        "/c",
+        "\"chcp 65001>nul && D:/keil5/UV4/UV4.exe -b C:/Users/zhou/AI-Study/练习/iap_boot/app/Project.uvprojx -j0 -o C:/Users/zhou/AI-Study/练习/iap_boot/app/build.log & type C:/Users/zhou/AI-Study/练习/iap_boot/app/build.log\""
+      ],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

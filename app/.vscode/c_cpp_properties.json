@@ -1,0 +1,22 @@
+{
+  "configurations": [
+    {
+      "name": "STM32F103C8 (Keil 工程)",
+      "includePath": [
+        "./Start",
+        "./User",
+        "./Library",
+        "./System",
+        "./Hardware"
+      ],
+      "defines": [
+        "USE_STDPERIPH_DRIVER",
+        "STM32F10X_MD"
+      ],
+      "cStandard": "c99",
+      "intelliSenseMode": "gcc-arm",
+      "compilerPath": ""
+    }
+  ],
+  "version": 4
+}

@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "编译 app (UV4 -b)",
+      "type": "process",
+      "command": "cmd",
+      "args": [
+        "/d",
+        "/c",
+        "${workspaceFolder}\\\\build.bat"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "clear": true,
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
